@@ -1,0 +1,9 @@
+{
+  "id": "1",
+  "subject": "Check memory index",
+  "description": "Read the persistent memory index and relevant memory files to answer what is stored in memory.",
+  "activeForm": "Checking memory",
+  "status": "pending",
+  "blocks": [],
+  "blockedBy": []
+}

@@ -1,9 +1,9 @@
 {
-  "analysis_timestamp": "2026-04-04T05:39:52.518377+00:00",
+  "analysis_timestamp": "2026-04-10T02:05:14.255219+00:00",
   "configs": [
     {
       "path": "/Users/marcmunoz/.openclaw/openclaw.json",
-      "backup_count": 6,
+      "backup_count": 5,
       "backup_files": [
         "openclaw.json.bak",
         "openclaw.json.bak.1",
@@ -68,7 +68,7 @@
       },
       "overall_risk": "high",
       "summary": "Significant drift over 6 backup generations. Major additions: session management, lossless-claw plugin, Telegram retry config, agent context pruning. Major changes: WhatsApp disabled, 3 internal hooks progressively disabled (boot-md -> session-memory -> bootstrap-extra-files). The meta.lastTouchedAt field changed format from ISO string to epoch milliseconds.",
-      "_hash": "538c9312e495"
+      "_hash": "679f3ea890ef"
     },
     {
       "path": "/Users/marcmunoz/.openclaw/cron/jobs.json",
@@ -76,8 +76,8 @@
       "drift_detected": true,
       "drift_details": "No backup files exist. jobs.json is modified frequently by the scheduler (updatedAtMs changes on every run). No version history available for drift comparison.",
       "risk": "medium",
-      "notes": "32 total jobs defined. 17 currently enabled, 15 disabled. No backup rotation means a corruption event would require manual reconstruction. The file is 1500+ lines and contains critical scheduling logic. [compiler: modified 0.2h ago]",
-      "_hash": "093c197bc993"
+      "notes": "32 total jobs defined. 17 currently enabled, 15 disabled. No backup rotation means a corruption event would require manual reconstruction. The file is 1500+ lines and contains critical scheduling logic. [compiler: modified 0.2h ago] [compiler: modified 0.0h ago] [compiler: modified 0.2h ago]",
+      "_hash": "91464f3c5cf9"
     },
     {
       "path": "/Users/marcmunoz/.mcp.json",
@@ -86,7 +86,7 @@
       "drift_details": "No backup files exist. Contains 6 MCP server definitions: agent-memory, task-dispatcher, godmode, hermes, conway, parse. All appear stable.",
       "risk": "low",
       "notes": "Static configuration, rarely modified. No backup rotation needed unless MCP servers are reconfigured.",
-      "_hash": "bd7c5b386537"
+      "_hash": "0fdaa54c3ee0"
     },
     {
       "path": "/Users/marcmunoz/n8n-workflows/outcome_config.json",
@@ -95,7 +95,7 @@
       "drift_details": "No backup files exist. Contains trading signal weights and DSCR market priorities. last_analysis timestamp indicates active updates by the Weekly Outcome Analysis cron job.",
       "risk": "medium",
       "notes": "This file is programmatically updated by outcome_analyzer.py weekly. All signal_weights and source_weights are at 1.0 (default), suggesting the outcome analyzer may not be making meaningful adjustments, or weights were recently reset. blacklisted_tickers and blacklisted_markets are empty arrays. No backup means a bad analysis run could corrupt signal weights with no rollback.",
-      "_hash": "8990cba71dfb"
+      "_hash": "7c49a79fc398"
     }
   ],
   "evolution_timeline": [

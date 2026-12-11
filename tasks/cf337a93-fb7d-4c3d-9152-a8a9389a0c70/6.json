@@ -1,0 +1,9 @@
+{
+  "id": "6",
+  "subject": "Inspect escalation machinery",
+  "description": "Read fix verification, self-healing, and escalation state/code to determine which coordination flows are actively used now.",
+  "activeForm": "Inspecting escalation machinery",
+  "status": "pending",
+  "blocks": [],
+  "blockedBy": []
+}

@@ -1,0 +1,9 @@
+{
+  "id": "5",
+  "subject": "Inspect handoff subsystem",
+  "description": "Read the handoff code and inspect any stored handoff data to explain whether the handoff subsystem is live and how it differs from the basic coordination layer.",
+  "activeForm": "Inspecting handoffs",
+  "status": "pending",
+  "blocks": [],
+  "blockedBy": []
+}

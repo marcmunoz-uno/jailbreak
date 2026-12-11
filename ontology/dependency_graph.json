@@ -2,9 +2,12 @@
   "meta": {
     "generated_at": "2026-04-01T00:00:00Z",
     "generated_by": "fleet-alpha-intel",
-    "version": 1,
-    "total_nodes": 87,
-    "total_edges": 198
+    "version": 3,
+    "total_nodes": 106,
+    "total_edges": 207,
+    "last_amended": "2026-04-09T22:00:00Z",
+    "last_amended_by": "jailbreak-interactive-session",
+    "amendment_notes": "v2 (2026-04-09 13:15Z): Added Tranchi.ai business metrics layer (metric:tranchi-business + supporting nodes + 17 edges). v3 (2026-04-09 22:00Z): Added Zillow → MCP on_market_deals pipeline: cron:zillow-mcp-bridge, script:zillow_for_sale, script:zillow_monitor, script:zillow_to_mcp_bridge, script:upload_properties_legacy, db:zillow_for_sale_csv, service:openclaw-property-pipeline-mcp. Updated data:for_sale_properties + data:zillow_leads with producer/consumer wiring. Marked cron:tranchi-metrics-tracker hallucination bug and script:photo_enricher (Mapillary, parallel batch, log dedup, geocode race) as fixed."
   },
   "nodes": [
     {"id": "service:openclaw-gateway", "type": "service", "name": "OpenClaw Gateway", "port": 18789, "health_url": "http://127.0.0.1:18789/health", "critical": true},
@@ -36,6 +39,8 @@
     {"id": "db:nexus_state", "type": "database", "path": "/Users/marcmunoz/.openclaw/data/nexus_state.json", "engine": "json", "critical": false},
     {"id": "db:sequences", "type": "database", "path": "/Users/marcmunoz/n8n-workflows/sequences.db", "engine": "sqlite", "critical": false},
     {"id": "db:metrics", "type": "database", "path": "/Users/marcmunoz/n8n-workflows/metrics.jsonl", "engine": "jsonl", "critical": false},
+    {"id": "db:tranchi_metrics_local", "type": "database", "path": "/Users/marcmunoz/.openclaw/data/tranchi_metrics.db", "engine": "sqlite", "critical": true, "schema_table": "snapshots", "freshness_hours": 4},
+    {"id": "db:tranchi_tidb", "type": "database", "host": "gateway03.us-east-1.prod.aws.tidbcloud.com", "port": 4000, "engine": "tidb-mysql", "access": "read_only", "critical": true, "external": true, "note": "Production Tranchi.ai user and property database"},
 
     {"id": "data:glint_latest", "type": "data", "channel": "glint", "path": "/Users/marcmunoz/.openclaw/data/glint_latest.json", "legacy_path": "/tmp/glint_latest.json", "freshness_hours": 2},
     {"id": "data:kalshi_scan", "type": "data", "channel": "kalshi_scan", "path": "/Users/marcmunoz/.openclaw/data/kalshi_scan.json", "legacy_path": "/tmp/kalshi_scan.json", "freshness_hours": 2},
@@ -43,8 +48,9 @@
     {"id": "data:dscr_traced", "type": "data", "channel": "dscr_traced", "path": "/Users/marcmunoz/.openclaw/data/dscr_traced.json", "legacy_path": "/tmp/dscr_traced.json", "freshness_hours": 24},
     {"id": "data:dscr_emails", "type": "data", "channel": "dscr_emails", "path": "/Users/marcmunoz/.openclaw/data/dscr_emails.json", "legacy_path": "/tmp/dscr_emails.json", "freshness_hours": 24},
     {"id": "data:situation_edges", "type": "data", "path": "/tmp/situation_edges.json", "freshness_hours": 1},
-    {"id": "data:for_sale_properties", "type": "data", "path": "/tmp/for_sale_properties.json", "freshness_hours": 24},
-    {"id": "data:zillow_leads", "type": "data", "path": "/tmp/zillow_leads.json", "freshness_hours": 24},
+    {"id": "data:for_sale_properties", "type": "data", "path": "/tmp/for_sale_properties.json", "freshness_hours": 24, "producer": "script:zillow_for_sale", "consumers": ["script:zillow_to_mcp_bridge", "script:upload_properties_legacy", "cron:daily-deal-email"], "format": "json", "schema": "list of dicts with keys: zpid, address, city, state, zipcode, listing_price, rent_zestimate, monthly_cash_flow, dscr_ratio, cash_on_cash, photo_url, zillow_url, listing_agent_name/email/phone, beds, baths, sqft, days_on_market"},
+    {"id": "data:zillow_leads", "type": "data", "path": "/tmp/zillow_leads.json", "freshness_hours": 24, "producer": "script:zillow_monitor", "consumers": ["cron:daily-lead-csv", "lead_pipeline:dscr_funnel"], "format": "json", "purpose": "rental listings of overleveraged landlords for DSCR refi outreach (NOT for-sale inventory)"},
+    {"id": "db:zillow_for_sale_csv", "type": "database", "path": "/Users/marcmunoz/government-seized-scraper/zillow_for_sale_output.csv", "engine": "csv", "critical": true, "schema": "21 columns matching tranchi_mcp_server.py CSV_SOURCES contract", "row_count_baseline_2026_04_09": 780, "tag": "on_market_deals", "producer": "script:zillow_to_mcp_bridge", "consumer": "service:openclaw-property-pipeline-mcp"},
     {"id": "data:daily_leads_csv", "type": "data", "path": "/Users/marcmunoz/.openclaw/workspace/lead_pipeline/daily_leads/", "freshness_hours": 24},
     {"id": "data:memecoin_scan", "type": "data", "path": "/Users/marcmunoz/.openclaw/workspace/memecoin_strategy/scan_results.json", "freshness_hours": 24},
     {"id": "data:polymarket_scan", "type": "data", "path": "/tmp/polymarket_scan.json", "freshness_hours": 2},
@@ -91,6 +97,9 @@
     {"id": "cron:motivated-seller", "type": "cron", "name": "Daily Motivated Seller Pipeline", "schedule": "0 10 * * *", "tz": "America/New_York", "critical": true, "enabled": true},
     {"id": "cron:seller-financing-outreach", "type": "cron", "name": "Seller Financing Outreach Agent", "schedule": "0 11 * * *", "tz": "America/New_York", "critical": true, "enabled": true},
     {"id": "cron:photo-enrichment", "type": "cron", "name": "Daily Photo Enrichment Pipeline", "schedule": "30 10 * * *", "critical": false, "enabled": true},
+    {"id": "cron:tranchi-metrics-tracker", "type": "cron", "name": "Tranchi.ai Metrics Tracker", "schedule": "0 */4 * * *", "tz": "America/New_York", "critical": true, "enabled": true, "jobId": "tranchi-metrics-tracker-0001", "fixed_2026_04_09": "Cron prompt rewritten with absolute path /Users/marcmunoz/n8n-workflows/tranchi_metrics.py, timeout raised 60s→600s, anti-hallucination rules added. Earlier hallucination bug resolved."},
+    {"id": "cron:tranchi-visual-audit", "type": "cron", "name": "Tranchi.ai Visual Dashboard Audit", "schedule": "daily", "critical": false, "enabled": true, "jobId": "tranchi-visual-audit-0001"},
+    {"id": "cron:zillow-mcp-bridge", "type": "cron", "name": "Zillow → MCP Bridge (on_market_deals refresh)", "schedule": "0 6 * * *", "tz": "America/New_York", "critical": true, "enabled": true, "jobId": "zillow-mcp-bridge-0001", "added_2026_04_09": "Created to keep on_market_deals tag fresh. Runs zillow_for_sale.py then zillow_to_mcp_bridge.py --append. Daily 6am ET, before the existing 9am daily-deal-email-with-offers cron, so the email job sees fresh inventory."},
 
     {"id": "plugin:telegram", "type": "plugin", "name": "Telegram Channel", "enabled": true, "critical": true},
     {"id": "plugin:acpx", "type": "plugin", "name": "ACPX Plugin", "enabled": true, "critical": false},
@@ -101,7 +110,21 @@
     {"id": "script:data_bus", "type": "script", "path": "/Users/marcmunoz/n8n-workflows/data_bus.py", "critical": true},
     {"id": "script:event_bus", "type": "script", "path": "/Users/marcmunoz/n8n-workflows/event_bus.py", "critical": true},
     {"id": "script:shared_memory", "type": "script", "path": "/Users/marcmunoz/n8n-workflows/shared_memory.py", "critical": true},
-    {"id": "script:watchdog", "type": "script", "path": "/Users/marcmunoz/.openclaw/watchdog/watchdog.py", "critical": true}
+    {"id": "script:watchdog", "type": "script", "path": "/Users/marcmunoz/.openclaw/watchdog/watchdog.py", "critical": true},
+    {"id": "script:tranchi_metrics", "type": "script", "path": "/Users/marcmunoz/n8n-workflows/tranchi_metrics.py", "critical": true, "entrypoint": "snapshot", "reads": "db:tranchi_tidb", "writes": "db:tranchi_metrics_local"},
+    {"id": "script:daily_tranchi_pipeline", "type": "script", "path": "/Users/marcmunoz/government-seized-scraper/daily_tranchi_pipeline.py", "critical": true},
+    {"id": "script:motivated_seller_pipeline", "type": "script", "path": "/Users/marcmunoz/government-seized-scraper/motivated_seller_pipeline.py", "critical": true},
+    {"id": "script:photo_enricher", "type": "script", "path": "/Users/marcmunoz/government-seized-scraper/photo_enricher.py", "critical": true, "fixed_2026_04_09": ["A1: Mapillary gated behind PHOTO_ENRICHER_ENABLE_MAPILLARY env var (default off) — saves ~3s/prop", "A2: enrich_photos_batch() added with ThreadPoolExecutor (10 workers default) — ~16x speedup over sequential", "A3: log.propagate=False + isolated handler — duplicate log lines eliminated", "A4: threading.RLock around _geocode_cache — fixes 'dict changed size during iteration' race"]},
+    {"id": "script:zillow_for_sale", "type": "script", "path": "/Users/marcmunoz/.openclaw/workspace/zillow_monitor/zillow_for_sale.py", "critical": true, "venv_required": "/Users/marcmunoz/.openclaw/workspace/zillow_monitor/venv", "writes": "data:for_sale_properties", "purpose": "Real Zillow for-sale scraper using private async-create-search-page-state API", "criteria": {"price_range": "$50k-$300k", "max_days_on_market": 60, "min_coc_default": 25.0, "home_types": ["SINGLE_FAMILY", "MULTI_FAMILY", "TOWNHOUSE"], "markets_count": 20}},
+    {"id": "script:zillow_monitor", "type": "script", "path": "/Users/marcmunoz/.openclaw/workspace/zillow_monitor/zillow_monitor.py", "critical": false, "venv_required": "/Users/marcmunoz/.openclaw/workspace/zillow_monitor/venv", "writes": "data:zillow_leads", "purpose": "Real Zillow rental scraper for finding overleveraged landlords (DSCR refi outreach funnel — NOT inventory)"},
+    {"id": "script:zillow_to_mcp_bridge", "type": "script", "path": "/Users/marcmunoz/government-seized-scraper/zillow_to_mcp_bridge.py", "critical": true, "added_2026_04_09": "Bridge created for Z2 MCP migration", "reads": "data:for_sale_properties", "writes": "db:zillow_for_sale_csv", "calls": "script:photo_enricher", "purpose": "Map Zillow scrape JSON → MCP CSV schema, photo-enrich each row (Zillow + Esri aerial), append-mode dedup by zpid"},
+    {"id": "script:upload_properties_legacy", "type": "script", "path": "/Users/marcmunoz/.openclaw/workspace/tranchi_integration/upload_properties.py", "critical": false, "reads": "data:for_sale_properties", "writes": "service:tranchi-api", "purpose": "Legacy POST uploader — predates the MCP. Reads /tmp/for_sale_properties.json, filters (max $200k, min 20% CoC, positive CF, real photo), POSTs top 75 to https://tranchi.ai/api/leads. Still functional as fallback. NOT called by any cron — manual run only."},
+
+    {"id": "service:tranchi-dashboard", "type": "service", "name": "Tranchi.ai Business Dashboard", "url": "https://tranchi-dashboard.vercel.app", "hosting": "vercel", "critical": false, "external": true, "visualizes": "metric:tranchi-business"},
+    {"id": "service:tranchi-api", "type": "service", "name": "Tranchi.ai Public API", "url": "https://tranchi.ai/api/leads", "auth": "bearer_token", "critical": true, "external": true},
+    {"id": "service:openclaw-property-pipeline-mcp", "type": "service", "name": "OpenClaw Property Pipeline MCP", "url": "http://localhost:8888", "bind": "0.0.0.0:8888", "process": "tranchi_mcp_http.py", "launchd": "com.tranchi.mcp-http", "critical": true, "tools": 9, "auth": "bearer_token", "consumed_by": "Manus", "csv_sources": 10, "purpose": "Serves pre-screened, photo-enriched property inventory to Manus via JSON-RPC (get_next_batch, confirm_batch, report_conversion, etc.)"},
+
+    {"id": "metric:tranchi-business", "type": "business_metric", "name": "Tranchi.ai Business Metrics", "category": "real_estate_saas", "source_file": "/Users/marcmunoz/.jailbreak/ontology/business_metrics.json", "owner": "cron:daily-tranchi-upload", "freshness_hours": 4, "kpis": ["users_total", "tier_breakdown", "mrr", "conversion_rate", "trial_rate", "signups_today", "leads_total", "offers_total", "properties_on_market", "support_open", "errors_24h"], "critical": true}
   ],
   "edges": [
     {"from": "service:openclaw-gateway", "to": "config:openclaw.json", "type": "reads"},
@@ -321,6 +344,37 @@
     {"from": "cron:nexus-coordinator", "to": "cron:dscr-outreach-pilot", "type": "orchestrates"},
 
     {"from": "plugin:telegram", "to": "config:openclaw.json", "type": "reads"},
-    {"from": "plugin:telegram", "to": "service:openclaw-gateway", "type": "depends_on"}
+    {"from": "plugin:telegram", "to": "service:openclaw-gateway", "type": "depends_on"},
+
+    {"from": "cron:tranchi-metrics-tracker", "to": "script:tranchi_metrics", "type": "invokes"},
+    {"from": "script:tranchi_metrics", "to": "db:tranchi_tidb", "type": "reads", "reason": "read-only query for user tiers, leads, offers, properties, errors"},
+    {"from": "script:tranchi_metrics", "to": "db:tranchi_metrics_local", "type": "writes", "reason": "append current snapshot to local SQLite for trend analysis"},
+    {"from": "metric:tranchi-business", "to": "db:tranchi_metrics_local", "type": "derived_from"},
+    {"from": "service:tranchi-dashboard", "to": "db:tranchi_tidb", "type": "reads", "reason": "Vercel dashboard queries TiDB directly via API for live metric rendering"},
+    {"from": "service:tranchi-dashboard", "to": "metric:tranchi-business", "type": "visualizes"},
+    {"from": "cron:tranchi-visual-audit", "to": "service:tranchi-dashboard", "type": "audits"},
+    {"from": "cron:tranchi-visual-audit", "to": "script:tranchi_metrics", "type": "invokes"},
+    {"from": "cron:daily-tranchi-upload", "to": "script:daily_tranchi_pipeline", "type": "invokes"},
+    {"from": "cron:daily-tranchi-upload", "to": "service:tranchi-api", "type": "writes", "reason": "POST properties to https://tranchi.ai/api/leads with bearer token"},
+    {"from": "cron:daily-tranchi-upload", "to": "db:tranchi_tidb", "type": "writes_via_api", "reason": "Tranchi API persists uploaded leads in the production TiDB"},
+    {"from": "cron:motivated-seller", "to": "script:motivated_seller_pipeline", "type": "invokes"},
+    {"from": "cron:photo-enrichment", "to": "script:photo_enricher", "type": "invokes"},
+    {"from": "script:daily_tranchi_pipeline", "to": "script:photo_enricher", "type": "calls"},
+    {"from": "script:motivated_seller_pipeline", "to": "script:photo_enricher", "type": "calls"},
+    {"from": "metric:tranchi-business", "to": "cron:daily-tranchi-upload", "type": "measured_impact_of", "reason": "Upload health directly affects properties_on_market, offers_total, and downstream conversion KPIs"},
+
+    {"from": "cron:zillow-mcp-bridge", "to": "script:zillow_for_sale", "type": "invokes", "reason": "Step 1 of cron — fresh scrape via venv'd python"},
+    {"from": "cron:zillow-mcp-bridge", "to": "script:zillow_to_mcp_bridge", "type": "invokes", "reason": "Step 2 of cron — bridge with --append (dedup by zpid)"},
+    {"from": "script:zillow_for_sale", "to": "data:for_sale_properties", "type": "writes", "reason": "Overwrites /tmp/for_sale_properties.json with fresh Zillow scrape"},
+    {"from": "script:zillow_to_mcp_bridge", "to": "data:for_sale_properties", "type": "reads"},
+    {"from": "script:zillow_to_mcp_bridge", "to": "script:photo_enricher", "type": "calls", "reason": "Calls enrich_photos_batch with Zillow photo as existing_photos so Esri fills to TARGET_PHOTOS=6"},
+    {"from": "script:zillow_to_mcp_bridge", "to": "db:zillow_for_sale_csv", "type": "writes", "reason": "Append mode by default; supports --max N cap and full overwrite mode"},
+    {"from": "service:openclaw-property-pipeline-mcp", "to": "db:zillow_for_sale_csv", "type": "reads", "reason": "Reads on every get_next_batch / get_available_properties call (no cache)"},
+    {"from": "service:openclaw-property-pipeline-mcp", "to": "db:tranchi_metrics_local", "type": "reads"},
+    {"from": "metric:tranchi-business", "to": "cron:zillow-mcp-bridge", "type": "measured_impact_of", "reason": "Bridge keeps on_market_deals fresh, which directly drives the properties_on_market KPI Manus sees"},
+    {"from": "script:zillow_monitor", "to": "data:zillow_leads", "type": "writes"},
+    {"from": "script:upload_properties_legacy", "to": "data:for_sale_properties", "type": "reads"},
+    {"from": "script:upload_properties_legacy", "to": "service:tranchi-api", "type": "writes", "reason": "Legacy POST path. Not currently called by any cron, but functional as manual fallback."},
+    {"from": "cron:daily-deal-email", "to": "script:zillow_for_sale", "type": "invokes", "reason": "9am ET cron also runs zillow_for_sale.py independently for the deal email — ends up overwriting /tmp/for_sale_properties.json after the 6am bridge has already consumed it"}
   ]
 }

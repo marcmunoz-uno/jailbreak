@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "generated_at": "2026-04-09T13:09:34.091072+00:00",
+    "generated_by": "jailbreak-manual-feed",
+    "version": 1,
+    "source_of_truth": "db:tranchi_metrics_local",
+    "source_script": "/Users/marcmunoz/n8n-workflows/tranchi_metrics.py",
+    "dashboard_url": "https://tranchi-dashboard.vercel.app",
+    "production_db": "gateway03.us-east-1.prod.aws.tidbcloud.com:4000",
+    "collection_cron": "cron:tranchi-metrics-tracker",
+    "collection_schedule_hours": 4,
+    "notes": "This file should be refreshed by extending compiler.py with a refresh_business_metrics() function that reads the latest row from ~/.openclaw/data/tranchi_metrics.db. Until that ships, update manually via `sqlite3 ~/.openclaw/data/tranchi_metrics.db 'SELECT * FROM snapshots ORDER BY timestamp DESC LIMIT 1'` and mirror here."
+  },
+  "metrics": [
+    {
+      "id": "metric:tranchi-business",
+      "name": "Tranchi.ai Business Metrics",
+      "category": "real_estate_saas",
+      "owner_entity": "cron:daily-tranchi-upload",
+      "freshness_hours": 4,
+      "snapshot_timestamp": "2026-04-09T13:09:34.091072+00:00",
+      "kpis": {
+        "users": {
+          "total": 1845,
+          "tier_free": 1386,
+          "tier_pro_trial": 239,
+          "tier_pro_active": 11,
+          "tier_full_trial": 1,
+          "tier_full_active": 9,
+          "tier_free_pct": 75.1,
+          "tier_pro_trial_pct": 13.0,
+          "tier_paid_active_pct": 1.08
+        },
+        "growth": {
+          "signups_today": 53,
+          "signups_7d": 901,
+          "signups_7d_daily_avg": 128.7
+        },
+        "revenue": {
+          "pro_price_usd": 97,
+          "full_access_price_usd": 97,
+          "true_mrr_usd": 1940,
+          "potential_mrr_if_all_trials_convert_usd": 24200,
+          "mrr_calculation_note": "true_mrr = (tier_pro_active + tier_full_active) * $97 assuming both tiers are $97/mo. Verify full_access_price_usd against Stripe — metric DB does not store price, only counts."
+        },
+        "conversion": {
+          "overall_paid_rate": 0.0108,
+          "trial_rate": 0.1301,
+          "trial_to_paid_pro_only": 0.046,
+          "trial_to_paid_full_access": 0.9,
+          "trial_to_paid_pro_only_benchmark_min": 0.15,
+          "trial_to_paid_pro_only_status": "critical_underperforming"
+        },
+        "pipeline": {
+          "leads_total": 837,
+          "leads_today": 18,
+          "leads_7d": 319,
+          "offers_total_ever": 19,
+          "offers_today": 1,
+          "portfolio_count": 7,
+          "properties_on_market": 1007,
+          "properties_off_market": 0,
+          "offers_per_lead_ratio": 0.0227
+        },
+        "ops": {
+          "support_open": 43,
+          "support_open_pct_of_users": 2.33,
+          "errors_24h": 14,
+          "errors_total": 177
+        }
+      },
+      "derivations": {
+        "mrr_breakdown": "11 Pro × $97 + 9 Full × $97 = $1,940/mo (assumes Full = $97; adjust if pricing differs)",
+        "trial_conversion_gap": "239 Pro trials → 11 Pro paid = 4.6%. Industry benchmark: 15-25%. Gap represents ~$2,200-$5,200 in monthly revenue not being captured.",
+        "full_access_anomaly": "Full Access tier shows 9 active / 1 trial = 90% trial conversion, vs Pro at 4.6%. Either Full Access conversion process is dramatically better, or trial count is stale/wrong. Worth investigating.",
+        "signup_pipeline_ok": "Top of funnel healthy: 128 signups/day, 13% enter a trial. Problem is trial-to-paid, not acquisition.",
+        "dscr_monetization_anemic": "837 leads ever → 19 offers ever = 2.3% offer rate. Only 1 offer placed today. The tranchi property marketplace isn't converting user interest into transactions."
+      },
+      "anomaly_flags": [
+        {
+          "flag": "trial_to_paid_pro_below_benchmark",
+          "severity": "critical",
+          "value_observed": 0.046,
+          "value_expected_min": 0.15,
+          "deviation_pct": -69.3
+        },
+        {
+          "flag": "support_ticket_backlog_high",
+          "severity": "medium",
+          "value_observed": 43,
+          "threshold": 20,
+          "note": "Exceeds 20-ticket anomaly threshold from tranchi_metrics.py"
+        },
+        {
+          "flag": "errors_24h_present",
+          "severity": "medium",
+          "value_observed": 14,
+          "note": "Non-zero error rate over 24h window"
+        },
+        {
+          "flag": "properties_off_market_zero",
+          "severity": "low",
+          "value_observed": 0,
+          "note": "1007 on-market, 0 off-market — either flag is never flipped, or inventory never turns over"
+        }
+      ]
+    }
+  ]
+}

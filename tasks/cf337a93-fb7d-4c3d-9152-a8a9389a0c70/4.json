@@ -1,0 +1,9 @@
+{
+  "id": "4",
+  "subject": "Inspect coordination layer",
+  "description": "Read the coordination-related files and server code to explain how the coordination layer runs and what state is currently stored there.",
+  "activeForm": "Inspecting coordination layer",
+  "status": "pending",
+  "blocks": [],
+  "blockedBy": []
+}

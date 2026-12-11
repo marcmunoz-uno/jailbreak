@@ -1,0 +1,9 @@
+{
+  "id": "1",
+  "subject": "Assess harness stability",
+  "description": "Analyze the current jailbreak/OMC harness structure, identify stability characteristics, and summarize strengths and risks from the loaded config and instructions.",
+  "activeForm": "Assessing harness stability",
+  "status": "pending",
+  "blocks": [],
+  "blockedBy": []
+}

@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-04-04T05:39:52.518377+00:00",
-  "analysis_note": "Age calculated relative to 2026-04-04 05:39 UTC by compiler.py",
+  "generated_at": "2026-04-10T02:05:14.255219+00:00",
+  "analysis_note": "Age calculated relative to 2026-04-10 02:05 UTC by compiler.py",
   "data_sources": [
     {
       "path": "/Users/marcmunoz/.openclaw/workspace/lead_pipeline/daily_leads/2026-04-03.csv",
       "expected_freshness_hours": 24,
-      "actual_age_hours": 4.6,
-      "status": "fresh",
+      "actual_age_hours": 145.1,
+      "status": "stale",
       "producer": "cron:daily-lead-csv-propstream",
       "consumers": [
         "cron:dscr-lead-gen",
@@ -17,8 +17,8 @@
     {
       "path": "/Users/marcmunoz/.openclaw/workspace/memecoin_strategy/scan_results.json",
       "expected_freshness_hours": 4,
-      "actual_age_hours": 2.7,
-      "status": "fresh",
+      "actual_age_hours": 4.1,
+      "status": "stale",
       "producer": "cron:memecoin-scanner",
       "consumers": [
         "cron:paper-trading-monitor",
@@ -28,8 +28,8 @@
     {
       "path": "/Users/marcmunoz/.openclaw/workspace/memecoin_strategy/paper_trades.json",
       "expected_freshness_hours": 4,
-      "actual_age_hours": 2.7,
-      "status": "fresh",
+      "actual_age_hours": 4.1,
+      "status": "stale",
       "producer": "cron:memecoin-scanner",
       "consumers": [
         "cron:daily-dashboard-refresh",
@@ -39,8 +39,8 @@
     {
       "path": "/Users/marcmunoz/.openclaw/workspace/memory/cron-ledger.jsonl",
       "expected_freshness_hours": 1,
-      "actual_age_hours": 0.3,
-      "status": "fresh",
+      "actual_age_hours": 4.1,
+      "status": "stale",
       "producer": "all-cron-jobs",
       "consumers": [
         "cron:morning-briefing",
@@ -49,9 +49,34 @@
       ]
     },
     {
+      "path": "/Users/marcmunoz/.openclaw/data/tranchi_metrics.db",
+      "expected_freshness_hours": 4,
+      "producer": "cron:tranchi-metrics-tracker",
+      "consumers": [
+        "metric:tranchi-business",
+        "service:tranchi-dashboard",
+        "manual:analysis"
+      ],
+      "note": "SQLite snapshot DB populated by /Users/marcmunoz/n8n-workflows/tranchi_metrics.py (snapshot command). Schema: snapshots(id, timestamp, total_users, signups_today, signups_7d, leads_total, leads_today, leads_7d, tier_free, tier_pro_trial, tier_pro_active, tier_full_trial, tier_full_active, conversion_rate, trial_rate, properties_on_market, properties_off_market, offers_total, offers_today, portfolio_count, support_open, errors_24h, errors_total). KNOWN GAP: cron:tranchi-metrics-tracker is misconfigured (bare script name, wrong cwd) so scheduled runs hallucinate. Manual runs of the real script are what's populating the DB.",
+      "actual_age_hours": 4.2,
+      "status": "stale"
+    },
+    {
+      "path": "/Users/marcmunoz/.jailbreak/ontology/business_metrics.json",
+      "expected_freshness_hours": 4,
+      "producer": "manual:analysis (until compiler.py gains refresh_business_metrics)",
+      "consumers": [
+        "metric:tranchi-business",
+        "manual:briefings"
+      ],
+      "note": "Derived view of the latest tranchi_metrics.db snapshot with KPI aggregation and anomaly flags.",
+      "actual_age_hours": 8.6,
+      "status": "stale"
+    },
+    {
       "path": "/Users/marcmunoz/.openclaw/workspace/memory/paper-trading-execution-log.jsonl",
       "expected_freshness_hours": 24,
-      "actual_age_hours": 257.4,
+      "actual_age_hours": 397.9,
       "status": "stale",
       "producer": "cron:paper-trading-monitor (legacy)",
       "consumers": [
@@ -62,8 +87,8 @@
     {
       "path": "/Users/marcmunoz/.openclaw/workspace/logs/trade-engine.log",
       "expected_freshness_hours": 2,
-      "actual_age_hours": 0.9,
-      "status": "fresh",
+      "actual_age_hours": 4.2,
+      "status": "stale",
       "producer": "cron:paper-trading-monitor",
       "consumers": [
         "cron:trading-system-watchdog",
@@ -73,8 +98,8 @@
     {
       "path": "/Users/marcmunoz/.openclaw/workspace/logs/observer.log",
       "expected_freshness_hours": 3,
-      "actual_age_hours": 1.3,
-      "status": "fresh",
+      "actual_age_hours": 8.6,
+      "status": "stale",
       "producer": "cron:total-recall-observer",
       "consumers": [
         "cron:total-recall-reflector"
@@ -83,8 +108,8 @@
     {
       "path": "/Users/marcmunoz/.openclaw/workspace/logs/reflector.log",
       "expected_freshness_hours": 3,
-      "actual_age_hours": 1.2,
-      "status": "fresh",
+      "actual_age_hours": 8.6,
+      "status": "stale",
       "producer": "cron:total-recall-reflector",
       "consumers": [
         "manual:debugging"
@@ -93,7 +118,7 @@
     {
       "path": "/Users/marcmunoz/.openclaw/workspace/logs/quant-research.log",
       "expected_freshness_hours": 3,
-      "actual_age_hours": 53.5,
+      "actual_age_hours": 193.9,
       "status": "stale",
       "producer": "cron:quant-research-agent",
       "consumers": [
@@ -104,7 +129,7 @@
     {
       "path": "/Users/marcmunoz/.openclaw/workspace/logs/glint-monitor.log",
       "expected_freshness_hours": 2,
-      "actual_age_hours": 249.1,
+      "actual_age_hours": 389.5,
       "status": "stale",
       "producer": "cron:glint-market-monitor (python script)",
       "consumers": [
@@ -115,7 +140,7 @@
     {
       "path": "/Users/marcmunoz/.openclaw/workspace/logs/kalshi-resolver.log",
       "expected_freshness_hours": 2,
-      "actual_age_hours": 260.9,
+      "actual_age_hours": 401.3,
       "status": "stale",
       "producer": "cron:kalshi-arbitrage-scanner (python script)",
       "consumers": [
@@ -126,7 +151,7 @@
     {
       "path": "/Users/marcmunoz/.openclaw/workspace/logs/mirofish.log",
       "expected_freshness_hours": 2,
-      "actual_age_hours": 249.6,
+      "actual_age_hours": 390.0,
       "status": "stale",
       "producer": "cron:mirofish-simulation-engine (python script)",
       "consumers": [
@@ -137,7 +162,7 @@
     {
       "path": "/Users/marcmunoz/.openclaw/workspace/logs/gov-tax-deed-scraper.log",
       "expected_freshness_hours": 24,
-      "actual_age_hours": 263.0,
+      "actual_age_hours": 403.4,
       "status": "stale",
       "producer": "cron:tax-deed-property-scanner",
       "consumers": [
@@ -148,7 +173,7 @@
     {
       "path": "/Users/marcmunoz/.openclaw/workspace/logs/knowledge-graph.log",
       "expected_freshness_hours": 24,
-      "actual_age_hours": 342.2,
+      "actual_age_hours": 482.6,
       "status": "stale",
       "producer": "cron:enhanced-knowledge-graph-maintenance",
       "consumers": [
@@ -159,7 +184,7 @@
     {
       "path": "/Users/marcmunoz/.openclaw/workspace/memory/observations.md",
       "expected_freshness_hours": 3,
-      "actual_age_hours": 34.3,
+      "actual_age_hours": 8.6,
       "status": "stale",
       "producer": "cron:total-recall-observer",
       "consumers": [
@@ -170,7 +195,7 @@
     {
       "path": "/Users/marcmunoz/fabric/ (latest: openclaw-task-2026-04-04T0347Z-574b.md)",
       "expected_freshness_hours": 6,
-      "actual_age_hours": 0.2,
+      "actual_age_hours": 4.1,
       "status": "fresh",
       "producer": "openclaw-task-system",
       "consumers": [
@@ -181,7 +206,7 @@
     {
       "path": "/Users/marcmunoz/fabric/cold/ (latest: openclaw-task-2026-04-02T0130Z-6553.md)",
       "expected_freshness_hours": 168,
-      "actual_age_hours": 4.1,
+      "actual_age_hours": 16.5,
       "status": "fresh",
       "producer": "openclaw-task-system (archived)",
       "consumers": [
@@ -190,18 +215,27 @@
     }
   ],
   "freshness_summary": {
-    "total_sources": 17,
-    "fresh": 9,
-    "stale": 8,
+    "total_sources": 19,
+    "fresh": 2,
+    "stale": 17,
     "stale_sources_requiring_attention": [
-      "paper-trading-execution-log.jsonl (257.4h old)",
-      "quant-research.log (53.5h old)",
-      "glint-monitor.log (249.1h old)",
-      "kalshi-resolver.log (260.9h old)",
-      "mirofish.log (249.6h old)",
-      "gov-tax-deed-scraper.log (263.0h old)",
-      "knowledge-graph.log (342.2h old)",
-      "observations.md (34.3h old)"
+      "2026-04-03.csv (145.1h old)",
+      "scan_results.json (4.1h old)",
+      "paper_trades.json (4.1h old)",
+      "cron-ledger.jsonl (4.1h old)",
+      "tranchi_metrics.db (4.2h old)",
+      "business_metrics.json (8.6h old)",
+      "paper-trading-execution-log.jsonl (397.9h old)",
+      "trade-engine.log (4.2h old)",
+      "observer.log (8.6h old)",
+      "reflector.log (8.6h old)",
+      "quant-research.log (193.9h old)",
+      "glint-monitor.log (389.5h old)",
+      "kalshi-resolver.log (401.3h old)",
+      "mirofish.log (390.0h old)",
+      "gov-tax-deed-scraper.log (403.4h old)",
+      "knowledge-graph.log (482.6h old)",
+      "observations.md (8.6h old)"
     ]
   }
 }

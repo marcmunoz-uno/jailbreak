@@ -1,0 +1,9 @@
+{
+  "id": "2",
+  "subject": "Inspect memory systems",
+  "description": "Check local workspace and vault files for other memory-like systems the assistant can access, then summarize them.",
+  "activeForm": "Inspecting memory systems",
+  "status": "pending",
+  "blocks": [],
+  "blockedBy": []
+}

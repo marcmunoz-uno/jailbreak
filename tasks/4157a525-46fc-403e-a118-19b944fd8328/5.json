@@ -1,0 +1,9 @@
+{
+  "id": "5",
+  "subject": "Create Jailbreak Telegram bridge",
+  "description": "Add a minimal local polling bridge that reads messages from the Jailbreak Telegram bot and can forward them to Jailbreak/CLI handling.",
+  "activeForm": "Creating Telegram bridge",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": []
+}

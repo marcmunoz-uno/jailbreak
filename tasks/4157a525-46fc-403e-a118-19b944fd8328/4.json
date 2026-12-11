@@ -1,0 +1,9 @@
+{
+  "id": "4",
+  "subject": "Inspect Telegram bridge options",
+  "description": "Check existing Hermes/OpenClaw/Jailbreak scripts and CLI capabilities before adding a listener.",
+  "activeForm": "Inspecting bridge options",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": []
+}

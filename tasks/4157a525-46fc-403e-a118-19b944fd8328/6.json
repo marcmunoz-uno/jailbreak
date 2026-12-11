@@ -1,0 +1,9 @@
+{
+  "id": "6",
+  "subject": "Verify Telegram bridge",
+  "description": "Run the bridge in test mode, confirm it receives messages, and document how to keep it running.",
+  "activeForm": "Verifying Telegram bridge",
+  "status": "in_progress",
+  "blocks": [],
+  "blockedBy": []
+}

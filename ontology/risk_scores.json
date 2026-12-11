@@ -1,17 +1,19 @@
 {
-  "timestamp": "2026-04-04T05:39:52.518377+00:00",
+  "timestamp": "2026-04-10T02:05:14.255219+00:00",
   "analysis": "Fleet Beta Squad 10 \u2014 Component Risk Scoring",
   "methodology": "Error rates from cron/runs/ last 7 days, watchdog state.json alerts, service log error frequency, consecutive error state",
   "components": [
     {
       "id": "service:mission-control",
       "type": "service",
-      "risk_score": 80,
+      "risk_score": 70,
       "factors": [
         "37672 'Address already in use' errors in mission-control.log (301k lines total)",
         "Repeated OSError: [Errno 48] crash-restart loop on port 3000",
         "No graceful port release \u2014 relies on process death to free socket",
         "Currently up per watchdog, but fragile \u2014 any restart triggers cascade",
+        "[compiler] port 3000 is UP",
+        "[compiler] port 3000 is UP",
         "[compiler] port 3000 is UP"
       ],
       "trend": "chronic",
@@ -20,13 +22,15 @@
     {
       "id": "service:agent-memory-server",
       "type": "service",
-      "risk_score": 50,
+      "risk_score": 40,
       "factors": [
         "12469 ERROR entries in 262k-line log (4.7% error rate)",
         "Errno 48 port 8100 binding conflicts on restart",
         "DeprecationWarning: on_event is deprecated \u2014 future FastAPI upgrade will break",
         "Consumes 386 MB RAM (2nd highest process)",
         "Telemetry send failures on every startup",
+        "[compiler] port 8100 is UP",
+        "[compiler] port 8100 is UP",
         "[compiler] port 8100 is UP"
       ],
       "trend": "stable but degraded",
@@ -238,7 +242,7 @@
     {
       "id": "system:ram",
       "type": "infrastructure",
-      "risk_score": 70,
+      "risk_score": 80,
       "factors": [
         "Only 112 MB free RAM (threshold 500 MB)",
         "Chrome renderer consuming 1 GB+ RAM",
@@ -250,7 +254,7 @@
       "predicted_failure": "System approaching OOM; Chrome browser process is primary culprit. May cause service crashes under load."
     }
   ],
-  "system_health": 48,
+  "system_health": 49,
   "top_risks": [
     "service:mission-control",
     "cron:tranchi-upload",

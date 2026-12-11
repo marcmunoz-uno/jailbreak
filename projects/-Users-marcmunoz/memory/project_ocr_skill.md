@@ -1,0 +1,1 @@
+/Users/marcmunoz/.claude/projects/-Users-marcmunoz/memory/project_ocr_skill.md

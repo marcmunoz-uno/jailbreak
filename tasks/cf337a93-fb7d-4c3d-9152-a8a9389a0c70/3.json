@@ -1,0 +1,9 @@
+{
+  "id": "3",
+  "subject": "Audit memory stores",
+  "description": "Inspect all accessible memory-related stores and services, verify live state where possible, and summarize conclusions.",
+  "activeForm": "Auditing memory stores",
+  "status": "pending",
+  "blocks": [],
+  "blockedBy": []
+}
